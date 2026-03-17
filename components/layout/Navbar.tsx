@@ -1,0 +1,121 @@
+'use client'
+
+import Link from 'next/link'
+import { ShoppingCart, Search, Menu, X } from 'lucide-react'
+import { useState } from 'react'
+
+export default function Navbar() {
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+
+  return (
+    <nav className="sticky top-0 z-50 bg-[#FAFAF7] border-b border-forest-100">
+      <div className="max-w-[1280px] mx-auto px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16">
+
+          {/* Brand */}
+          <Link href="/" className="flex items-center gap-2">
+            <span className="font-display font-bold text-lg text-forest-600">
+              Aurora{' '}
+              <span className="text-amber-600 italic">Treasures</span>
+            </span>
+          </Link>
+
+          {/* Desktop Nav Links */}
+          <div className="hidden md:flex items-center gap-6">
+            <Link
+              href="/products"
+              className="font-body text-[13px] text-[#5A6B60] hover:text-forest-600 transition-colors"
+            >
+              Products
+            </Link>
+            <Link
+              href="/vendors"
+              className="font-body text-[13px] text-[#5A6B60] hover:text-forest-600 transition-colors"
+            >
+              Vendors
+            </Link>
+            <Link
+              href="/categories"
+              className="font-body text-[13px] text-[#5A6B60] hover:text-forest-600 transition-colors"
+            >
+              Categories
+            </Link>
+          </div>
+
+          {/* Right Side Actions */}
+          <div className="flex items-center gap-3">
+            {/* Search */}
+            <button className="hidden md:flex items-center justify-center w-8 h-8 rounded-full hover:bg-forest-50 transition-colors">
+              <Search size={16} className="text-[#5A6B60]" />
+            </button>
+
+            {/* Cart */}
+            <Link
+              href="/cart"
+              className="relative flex items-center justify-center w-[34px] h-[34px] rounded-full bg-forest-50 hover:bg-forest-100 transition-colors"
+            >
+              <ShoppingCart size={16} className="text-forest-600" />
+              {/* Cart count badge */}
+              <span className="absolute -top-1 -right-1 w-4 h-4 bg-amber-600 text-white text-[10px] font-body font-medium rounded-full flex items-center justify-center">
+                0
+              </span>
+            </Link>
+
+            {/* Sign In */}
+            <Link
+              href="/login"
+              className="hidden md:inline-flex font-body text-[13px] font-medium bg-forest-600 text-cream px-4 py-[7px] rounded-full hover:bg-forest-800 transition-colors"
+            >
+              Sign In
+            </Link>
+
+            {/* Mobile Menu Toggle */}
+            <button
+              className="md:hidden flex items-center justify-center w-8 h-8"
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+            >
+              {isMenuOpen
+                ? <X size={20} className="text-bark" />
+                : <Menu size={20} className="text-bark" />
+              }
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Menu */}
+        {isMenuOpen && (
+          <div className="md:hidden border-t border-forest-100 py-4 flex flex-col gap-4">
+            <Link
+              href="/products"
+              className="font-body text-[13px] text-[#5A6B60] hover:text-forest-600"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Products
+            </Link>
+            <Link
+              href="/vendors"
+              className="font-body text-[13px] text-[#5A6B60] hover:text-forest-600"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Vendors
+            </Link>
+            <Link
+              href="/categories"
+              className="font-body text-[13px] text-[#5A6B60] hover:text-forest-600"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Categories
+            </Link>
+            <Link
+              href="/login"
+              className="inline-flex font-body text-[13px] font-medium bg-forest-600 text-cream px-4 py-[7px] rounded-full w-fit hover:bg-forest-800 transition-colors"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Sign In
+            </Link>
+          </div>
+        )}
+      </div>
+    </nav>
+  )
+}
