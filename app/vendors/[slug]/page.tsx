@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { MapPin, Package, ArrowLeft } from 'lucide-react'
-import { getVendorBySlug, getProductsByVendor, getVendors } from '@/lib/supabase/queries'
+import { getVendorBySlug, getProductsByVendor, getVendorSlugs } from '@/lib/supabase/queries'
 import type { ProductBadge } from '@/types'
 
 const badgeStyles: Record<ProductBadge, string> = {
@@ -15,10 +15,9 @@ const badgeStyles: Record<ProductBadge, string> = {
 }
 
 export async function generateStaticParams() {
-  const vendors = await getVendors()
-  return vendors.map((v) => ({ slug: v.slug }))
+  const slugs = await getVendorSlugs()
+  return slugs.map((v) => ({ slug: v.slug }))
 }
-
 type Props = {
   params: Promise<{ slug: string }>
 }
