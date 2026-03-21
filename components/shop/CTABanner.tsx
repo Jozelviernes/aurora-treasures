@@ -59,7 +59,7 @@ export default function CTABanner() {
             {/* Right CTA */}
             <div className="flex flex-col items-center gap-3 flex-shrink-0">
               <Link
-                href="/vendor/register"
+              href="/vendor-register"
                 className="inline-flex items-center gap-2 bg-amber-600 text-white font-body text-[14px] font-medium px-7 py-4 rounded-full hover:bg-amber-800 transition-colors whitespace-nowrap"
               >
                 Start Selling Today

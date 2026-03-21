@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { ArrowLeft, Loader2, Trash2 } from 'lucide-react'
 import type { Category } from '@/types'
+import ImageUpload from '@/components/ui/ImageUpload'
 
 type Props = {
   params: Promise<{ id: string }>
@@ -31,6 +32,7 @@ export default function EditProductPage({ params }: Props) {
   const [categoryId, setCategoryId]   = useState('')
   const [badge, setBadge]             = useState('')
   const [isActive, setIsActive]       = useState(true)
+const [imageUrl, setImageUrl] = useState<string | null>(null)
 
   // ── LOAD EXISTING PRODUCT DATA ──
   useEffect(() => {
@@ -76,6 +78,7 @@ export default function EditProductPage({ params }: Props) {
       setCategoryId(product.category_id ?? '')
       setBadge(product.badge ?? '')
       setIsActive(product.is_active)
+      setImageUrl(product.image_url ?? null)
 
       // Load categories for dropdown
       const { data: cats } = await supabase
@@ -110,6 +113,7 @@ export default function EditProductPage({ params }: Props) {
         category_id: categoryId || null,
         badge:       badge || null,
         is_active:   isActive,
+        image_url: imageUrl,
       })
       .eq('id', productId) // only update this specific product
 
@@ -230,7 +234,19 @@ export default function EditProductPage({ params }: Props) {
               className="w-full bg-white border border-[#C8D0C4] rounded-[8px] px-4 py-2.5 font-body text-[14px] text-bark placeholder:text-[#A0B0A8] focus:outline-none focus:border-forest-600 transition-colors resize-none"
             />
           </div>
-
+{/* Product Image */}
+<div className="flex flex-col gap-1.5">
+  <label className="font-body text-[12px] font-medium text-[#5A7060]">
+    Product image
+  </label>
+  {vendorId && (
+    <ImageUpload
+      value={imageUrl}
+      onChange={setImageUrl}
+      vendorId={vendorId}
+    />
+  )}
+</div>
           {/* Price + Stock */}
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">

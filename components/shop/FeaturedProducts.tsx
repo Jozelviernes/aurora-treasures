@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import type { Product, ProductBadge } from '@/types'
-
+import Image from 'next/image' 
 const badgeStyles: Record<ProductBadge, string> = {
   organic:  'bg-forest-50 text-forest-600 border-forest-100',
   local:    'bg-amber-50 text-amber-800 border-amber-100',
@@ -17,20 +17,30 @@ function ProductCard({ product }: { product: Product }) {
       href={`/products/${product.slug}`}
       className="group bg-white rounded-[16px] border border-forest-100 overflow-hidden hover:-translate-y-1 hover:shadow-lg transition-all duration-200"
     >
-      <div className="relative h-48 bg-forest-50 flex items-center justify-center">
-        <span className="text-6xl">{product.category.icon}</span>
-        {product.badge && (
-          <div className="absolute top-3 left-3">
-            <span className={`
-              inline-flex items-center px-2.5 py-1 border font-body text-[10px]
-              font-medium uppercase tracking-wider rounded-full
-              ${badgeStyles[product.badge]}
-            `}>
-              {product.badge}
-            </span>
-          </div>
-        )}
-      </div>
+      {/* Image Area */}
+<div className="relative h-48 bg-forest-50 flex items-center justify-center overflow-hidden">
+  {product.image_url ? (
+    <Image
+      src={product.image_url}
+      alt={product.name}
+      fill
+      className="object-cover"
+    />
+  ) : (
+    <span className="text-6xl">{product.category.icon}</span>
+  )}
+  {product.badge && (
+    <div className="absolute top-3 left-3 z-10">
+      <span className={`
+        inline-flex items-center px-2.5 py-1 border font-body text-[10px]
+        font-medium uppercase tracking-wider rounded-full
+        ${badgeStyles[product.badge]}
+      `}>
+        {product.badge}
+      </span>
+    </div>
+  )}
+</div>
       <div className="p-4 flex flex-col gap-2">
         <span className="font-body text-[10px] uppercase tracking-widest text-[#5A7060]">
           {product.vendor.name} · {product.vendor.town}

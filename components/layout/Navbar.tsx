@@ -6,12 +6,14 @@ import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import type { User as SupabaseUser } from '@supabase/supabase-js'
+import { useCartStore } from '@/lib/store/cartStore'
 
 export default function Navbar() {
   const router = useRouter()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [user, setUser] = useState<SupabaseUser | null>(null)
   const [loading, setLoading] = useState(true)
+const totalItems = useCartStore((state) => state.totalItems())
 
   useEffect(() => {
     const supabase = createClient()
@@ -83,15 +85,17 @@ export default function Navbar() {
             </button>
 
             {/* Cart */}
-            <Link
-              href="/cart"
-              className="relative flex items-center justify-center w-[34px] h-[34px] rounded-full bg-forest-50 hover:bg-forest-100 transition-colors"
-            >
-              <ShoppingCart size={16} className="text-forest-600" />
-              <span className="absolute -top-1 -right-1 w-4 h-4 bg-amber-600 text-white text-[10px] font-body font-medium rounded-full flex items-center justify-center">
-                0
-              </span>
-            </Link>
+<Link
+  href="/cart"
+  className="relative flex items-center justify-center w-[34px] h-[34px] rounded-full bg-forest-50 hover:bg-forest-100 transition-colors"
+>
+  <ShoppingCart size={16} className="text-forest-600" />
+  {totalItems > 0 && (
+    <span className="absolute -top-1 -right-1 w-4 h-4 bg-amber-600 text-white text-[10px] font-body font-medium rounded-full flex items-center justify-center">
+      {totalItems}
+    </span>
+  )}
+</Link>
 
             {/* Auth buttons */}
             {!loading && (

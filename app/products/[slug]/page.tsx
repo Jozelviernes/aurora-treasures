@@ -4,7 +4,8 @@ import { notFound } from 'next/navigation'
 import { ArrowLeft, MapPin, Package, Store } from 'lucide-react'
 import { getProductBySlug, getProductSlugs } from '@/lib/supabase/queries'
 import type { ProductBadge } from '@/types'
-
+import Image from 'next/image'
+import AddToCart from '@/components/shop/AddToCart'
 // ─────────────────────────────────────────────
 // Badge styles
 // ─────────────────────────────────────────────
@@ -84,10 +85,18 @@ export default async function ProductDetailPage({ params }: Props) {
 
           {/* Left — Image */}
           <div className="flex flex-col gap-4">
-            <div className="bg-white rounded-[24px] border border-forest-100 h-96 flex items-center justify-center">
-              <span className="text-9xl">{product.category.icon}</span>
-            </div>
-
+            <div className="relative bg-white rounded-[24px] border border-forest-100 h-96 flex items-center justify-center overflow-hidden">
+    {product.image_url ? (
+      <Image
+        src={product.image_url}
+        alt={product.name}
+        fill
+        className="object-cover"
+      />
+    ) : (
+      <span className="text-9xl">{product.category.icon}</span>
+    )}
+  </div>
             {/* Vendor Card */}
             <Link
               href={`/vendors/${product.vendor.slug}`}
@@ -170,9 +179,7 @@ export default async function ProductDetailPage({ params }: Props) {
 
             {/* CTA Buttons */}
             <div className="flex flex-col gap-3">
-              <button className="w-full bg-amber-600 text-white font-body text-[14px] font-medium py-4 rounded-full hover:bg-amber-800 transition-colors">
-                Add to Cart
-              </button>
+             <AddToCart product={product} />
               <button className="w-full border border-forest-600 text-forest-600 font-body text-[14px] font-medium py-4 rounded-full hover:bg-forest-50 transition-colors">
                 Save for Later
               </button>

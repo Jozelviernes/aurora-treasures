@@ -181,6 +181,18 @@ export default function SignupPage() {
               Sign in
             </Link>
           </p>
+          {/* Vendor link */}
+<div className="mt-4 pt-4 border-t border-forest-50 text-center">
+  <p className="font-body text-[13px] text-[#5A7060]">
+    Want to sell on Aurora Treasures?{' '}
+    <Link
+      href="/vendor-register"
+      className="text-amber-600 font-medium hover:text-amber-800 transition-colors"
+    >
+      Apply as a vendor
+    </Link>
+  </p>
+</div>
 
         </div>
       </div>

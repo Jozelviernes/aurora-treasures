@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { ArrowLeft, Loader2 } from 'lucide-react'
 import type { Category } from '@/types'
+import ImageUpload from '@/components/ui/ImageUpload'
 
 export default function NewProductPage() {
   const router = useRouter()
@@ -13,6 +14,7 @@ export default function NewProductPage() {
   const [error, setError] = useState<string | null>(null)
   const [categories, setCategories] = useState<Category[]>([])
   const [vendorId, setVendorId] = useState<string | null>(null)
+const [imageUrl, setImageUrl] = useState<string | null>(null)
 
   // Form state
   const [name, setName] = useState('')
@@ -82,7 +84,9 @@ export default function NewProductPage() {
         price:       parseFloat(price),
         stock:       parseInt(stock),
         badge:       badge || null,
+        image_url: imageUrl,
         is_active:   isActive,
+
       })
 
     if (error) {
@@ -153,6 +157,19 @@ export default function NewProductPage() {
             />
           </div>
 
+{/* Product Image */}
+<div className="flex flex-col gap-1.5">
+  <label className="font-body text-[12px] font-medium text-[#5A7060]">
+    Product image
+  </label>
+  {vendorId && (
+    <ImageUpload
+      value={imageUrl}
+      onChange={setImageUrl}
+      vendorId={vendorId}
+    />
+  )}
+</div>
           {/* Price + Stock */}
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">

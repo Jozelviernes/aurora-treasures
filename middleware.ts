@@ -27,31 +27,53 @@ export async function middleware(request: NextRequest) {
     }
   )
 
-  // Refresh session
+  // Get current logged in user
   const { data: { user } } = await supabase.auth.getUser()
 
-  // Protected routes
-  const protectedRoutes = ['/vendor', '/admin', '/cart']
-  const isProtectedRoute = protectedRoutes.some(route =>
+  // ── PROTECTED ROUTES — must be logged in ──
+  const authRoutes = ['/cart']
+  const isAuthRoute = authRoutes.some(route =>
     request.nextUrl.pathname.startsWith(route)
   )
 
-  if (isProtectedRoute && !user) {
+  if (isAuthRoute && !user) {
     return NextResponse.redirect(new URL('/login', request.url))
   }
 
-  // Admin only
-  if (request.nextUrl.pathname.startsWith('/admin')) {
-    if (user) {
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('role')
-        .eq('id', user.id)
-        .single()
+  // ── VENDOR ROUTES — must be logged in + have vendor role ──
+  if (request.nextUrl.pathname.startsWith('/vendor')) {
+    // Not logged in → redirect to login
+    if (!user) {
+      return NextResponse.redirect(new URL('/login', request.url))
+    }
 
-      if (profile?.role !== 'admin') {
-        return NextResponse.redirect(new URL('/', request.url))
-      }
+    // Logged in — check role
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .single()
+
+    // Not a vendor or admin → redirect to homepage
+    if (profile?.role !== 'vendor' && profile?.role !== 'admin') {
+      return NextResponse.redirect(new URL('/', request.url))
+    }
+  }
+
+  // ── ADMIN ROUTES — must be logged in + have admin role ──
+  if (request.nextUrl.pathname.startsWith('/admin')) {
+    if (!user) {
+      return NextResponse.redirect(new URL('/login', request.url))
+    }
+
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .single()
+
+    if (profile?.role !== 'admin') {
+      return NextResponse.redirect(new URL('/', request.url))
     }
   }
 

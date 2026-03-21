@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { getProducts, getCategories, getProductsByCategory } from '@/lib/supabase/queries'
 import type { ProductBadge } from '@/types'
 import { ArrowRight } from 'lucide-react'
-
+import Image from 'next/image'
 export const metadata: Metadata = {
   title: 'All Products',
   description: 'Browse all handmade crafts, organic produce, specialty coffee, and artisanal products from local vendors across Aurora Province.',
@@ -133,20 +133,31 @@ export default async function ProductsPage({ searchParams }: Props) {
                   href={`/products/${product.slug}`}
                   className="group bg-white rounded-[16px] border border-forest-100 overflow-hidden hover:-translate-y-1 hover:shadow-lg transition-all duration-200"
                 >
-                  <div className="relative h-48 bg-forest-50 flex items-center justify-center">
-                    <span className="text-6xl">{product.category.icon}</span>
-                    {product.badge && (
-                      <div className="absolute top-3 left-3">
-                        <span className={`
-                          inline-flex items-center px-2.5 py-1 border font-body
-                          text-[10px] font-medium uppercase tracking-wider rounded-full
-                          ${badgeStyles[product.badge]}
-                        `}>
-                          {product.badge}
-                        </span>
-                      </div>
-                    )}
-                  </div>
+                {/* Image Area */}
+<div className="relative h-48 bg-forest-50 flex items-center justify-center overflow-hidden">
+  {product.image_url ? (
+    <Image
+      src={product.image_url}
+      alt={product.name}
+      fill
+      className="object-cover"
+    />
+  ) : (
+    <span className="text-6xl">{product.category.icon}</span>
+  )}
+  {product.badge && (
+    <div className="absolute top-3 left-3 z-10">
+      <span className={`
+        inline-flex items-center px-2.5 py-1 border font-body text-[10px]
+        font-medium uppercase tracking-wider rounded-full
+        ${badgeStyles[product.badge]}
+      `}>
+        {product.badge}
+      </span>
+    </div>
+  )}
+</div>
+
                   <div className="p-4 flex flex-col gap-2">
                     <span className="font-body text-[10px] uppercase tracking-widest text-[#5A7060]">
                       {product.vendor.name} · {product.vendor.town}
