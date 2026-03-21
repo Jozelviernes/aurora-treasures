@@ -1,13 +1,17 @@
 import Link from 'next/link'
 import { ArrowRight, MapPin, Package } from 'lucide-react'
-import { vendors, products } from '@/data/dummy'
+import type { Vendor, Product } from '@/types'
 
-export default function FeaturedVendors() {
+type Props = {
+  vendors: Vendor[]
+  products: Product[]
+}
+
+export default function FeaturedVendors({ vendors, products }: Props) {
   return (
     <section className="py-16 bg-white">
       <div className="max-w-[1280px] mx-auto px-6 lg:px-8">
 
-        {/* Section Header */}
         <div className="flex items-end justify-between mb-10">
           <div className="flex flex-col gap-2">
             <span className="font-body text-[11px] font-medium uppercase tracking-widest text-amber-600">
@@ -26,7 +30,6 @@ export default function FeaturedVendors() {
           </Link>
         </div>
 
-        {/* Vendors Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {vendors.map((vendor, index) => {
             const vendorProducts = products.filter(
@@ -39,16 +42,13 @@ export default function FeaturedVendors() {
                 href={`/vendors/${vendor.slug}`}
                 className="group bg-white rounded-[16px] border border-forest-100 p-6 flex flex-col gap-4 hover:-translate-y-1 hover:shadow-lg transition-all duration-200"
               >
-                {/* Vendor Avatar + Info */}
                 <div className="flex items-center gap-4">
-                  {/* Avatar placeholder */}
                   <div className={`
                     w-14 h-14 rounded-full flex items-center justify-center text-2xl flex-shrink-0
                     ${index % 2 === 0 ? 'bg-forest-50' : 'bg-amber-50'}
                   `}>
                     🌿
                   </div>
-
                   <div className="flex flex-col gap-1">
                     <h3 className="font-display font-semibold text-[16px] text-bark group-hover:text-forest-600 transition-colors">
                       {vendor.name}
@@ -61,13 +61,9 @@ export default function FeaturedVendors() {
                     </div>
                   </div>
                 </div>
-
-                {/* Description */}
                 <p className="font-body text-[13px] text-[#5A7060] leading-relaxed line-clamp-2">
                   {vendor.description}
                 </p>
-
-                {/* Footer Row */}
                 <div className="flex items-center justify-between pt-3 border-t border-forest-50">
                   <div className="flex items-center gap-1.5">
                     <Package size={13} className="text-forest-600" />
@@ -75,8 +71,6 @@ export default function FeaturedVendors() {
                       {vendorProducts.length} products
                     </span>
                   </div>
-
-                  {/* Verified badge */}
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-forest-50 border border-forest-100 text-forest-600 font-body text-[10px] font-medium rounded-full">
                     ✓ Verified
                   </span>

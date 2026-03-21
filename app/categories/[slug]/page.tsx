@@ -2,12 +2,9 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
-import { categories, getProductsByCategory } from '@/data/dummy'
+import { getCategoryBySlug, getProductsByCategory, getCategories } from '@/lib/supabase/queries'
 import type { ProductBadge } from '@/types'
 
-// ─────────────────────────────────────────────
-// Badge styles
-// ─────────────────────────────────────────────
 const badgeStyles: Record<ProductBadge, string> = {
   organic:  'bg-forest-50 text-forest-600 border-forest-100',
   local:    'bg-amber-50 text-amber-800 border-amber-100',
@@ -17,23 +14,18 @@ const badgeStyles: Record<ProductBadge, string> = {
   featured: 'bg-forest-600 text-cream border-forest-600',
 }
 
-// ─────────────────────────────────────────────
-// generateStaticParams
-// ─────────────────────────────────────────────
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const categories = await getCategories()
   return categories.map((c) => ({ slug: c.slug }))
 }
 
-// ─────────────────────────────────────────────
-// generateMetadata
-// ─────────────────────────────────────────────
 type Props = {
   params: Promise<{ slug: string }>
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const category = categories.find((c) => c.slug === slug)
+  const category = await getCategoryBySlug(slug)
 
   if (!category) return { title: 'Category Not Found' }
 
@@ -48,16 +40,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-// ─────────────────────────────────────────────
-// Page
-// ─────────────────────────────────────────────
 export default async function CategoryDetailPage({ params }: Props) {
   const { slug } = await params
-  const category = categories.find((c) => c.slug === slug)
+
+  const [category, categoryProducts] = await Promise.all([
+    getCategoryBySlug(slug),
+    getProductsByCategory(slug),
+  ])
 
   if (!category) notFound()
-
-  const categoryProducts = getProductsByCategory(slug)
 
   return (
     <div className="min-h-screen bg-cream">
@@ -65,13 +56,9 @@ export default async function CategoryDetailPage({ params }: Props) {
 
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 font-body text-[12px] text-[#5A7060] mb-8">
-          <Link href="/" className="hover:text-forest-600 transition-colors">
-            Home
-          </Link>
+          <Link href="/" className="hover:text-forest-600 transition-colors">Home</Link>
           <span>/</span>
-          <Link href="/categories" className="hover:text-forest-600 transition-colors">
-            Categories
-          </Link>
+          <Link href="/categories" className="hover:text-forest-600 transition-colors">Categories</Link>
           <span>/</span>
           <span className="text-bark">{category.name}</span>
         </div>
@@ -108,7 +95,6 @@ export default async function CategoryDetailPage({ params }: Props) {
                 href={`/products/${product.slug}`}
                 className="group bg-white rounded-[16px] border border-forest-100 overflow-hidden hover:-translate-y-1 hover:shadow-lg transition-all duration-200"
               >
-                {/* Image */}
                 <div className="relative h-44 bg-forest-50 flex items-center justify-center">
                   <span className="text-6xl">{product.category.icon}</span>
                   {product.badge && (
@@ -123,8 +109,6 @@ export default async function CategoryDetailPage({ params }: Props) {
                     </div>
                   )}
                 </div>
-
-                {/* Content */}
                 <div className="p-4 flex flex-col gap-2">
                   <span className="font-body text-[10px] uppercase tracking-widest text-[#5A7060]">
                     {product.vendor.name} · {product.vendor.town}
@@ -149,7 +133,6 @@ export default async function CategoryDetailPage({ params }: Props) {
           </div>
         )}
 
-        {/* Back link */}
         <div className="mt-10">
           <Link
             href="/categories"

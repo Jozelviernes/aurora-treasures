@@ -1,28 +1,25 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { vendors, products } from '@/data/dummy'
+import { getVendors, getProducts } from '@/lib/supabase/queries'
 import { MapPin, Package } from 'lucide-react'
 
-// ─────────────────────────────────────────────
-// SEO Metadata
-// ─────────────────────────────────────────────
 export const metadata: Metadata = {
   title: 'Our Vendors',
   description: 'Meet the local vendors, artisans, and farmers of Aurora Province behind Aurora Treasures.',
 }
 
-// ─────────────────────────────────────────────
-// Page
-// ─────────────────────────────────────────────
-export default function VendorsPage() {
+export default async function VendorsPage() {
+  const [vendors, products] = await Promise.all([
+    getVendors(),
+    getProducts(),
+  ])
+
   return (
     <div className="min-h-screen bg-cream">
 
       {/* Page Header */}
       <div className="bg-white border-b border-forest-100">
         <div className="max-w-[1280px] mx-auto px-6 lg:px-8 py-10">
-
-          {/* Breadcrumb */}
           <div className="flex items-center gap-2 font-body text-[12px] text-[#5A7060] mb-3">
             <Link href="/" className="hover:text-forest-600 transition-colors">
               Home
@@ -30,7 +27,6 @@ export default function VendorsPage() {
             <span>/</span>
             <span className="text-bark">Vendors</span>
           </div>
-
           <h1 className="font-display font-bold text-[36px] text-bark">
             Our Vendors
           </h1>
@@ -54,7 +50,6 @@ export default function VendorsPage() {
                 href={`/vendors/${vendor.slug}`}
                 className="group bg-white rounded-[16px] border border-forest-100 p-6 flex flex-col gap-4 hover:-translate-y-1 hover:shadow-lg transition-all duration-200"
               >
-                {/* Avatar + Info */}
                 <div className="flex items-center gap-4">
                   <div className={`
                     w-16 h-16 rounded-full flex items-center justify-center text-2xl flex-shrink-0
@@ -74,13 +69,9 @@ export default function VendorsPage() {
                     </div>
                   </div>
                 </div>
-
-                {/* Description */}
                 <p className="font-body text-[13px] text-[#5A7060] leading-relaxed line-clamp-3">
                   {vendor.description}
                 </p>
-
-                {/* Footer */}
                 <div className="flex items-center justify-between pt-3 border-t border-forest-50">
                   <div className="flex items-center gap-1.5">
                     <Package size={13} className="text-forest-600" />

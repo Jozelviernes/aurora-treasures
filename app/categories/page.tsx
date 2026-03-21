@@ -1,35 +1,27 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { categories, products } from '@/data/dummy'
+import { getCategories, getProducts } from '@/lib/supabase/queries'
 
-// ─────────────────────────────────────────────
-// SEO Metadata
-// ─────────────────────────────────────────────
 export const metadata: Metadata = {
   title: 'Categories',
   description: 'Browse products by category — organic produce, handmade crafts, specialty coffee, artisanal foods, and woven goods from Aurora Province.',
 }
 
-// ─────────────────────────────────────────────
-// Page
-// ─────────────────────────────────────────────
-export default function CategoriesPage() {
+export default async function CategoriesPage() {
+  const [categories, products] = await Promise.all([
+    getCategories(),
+    getProducts(),
+  ])
+
   return (
     <div className="min-h-screen bg-cream">
-
-      {/* Page Header */}
       <div className="bg-white border-b border-forest-100">
         <div className="max-w-[1280px] mx-auto px-6 lg:px-8 py-10">
-
-          {/* Breadcrumb */}
           <div className="flex items-center gap-2 font-body text-[12px] text-[#5A7060] mb-3">
-            <Link href="/" className="hover:text-forest-600 transition-colors">
-              Home
-            </Link>
+            <Link href="/" className="hover:text-forest-600 transition-colors">Home</Link>
             <span>/</span>
             <span className="text-bark">Categories</span>
           </div>
-
           <h1 className="font-display font-bold text-[36px] text-bark">
             Browse by Category
           </h1>
@@ -39,12 +31,11 @@ export default function CategoriesPage() {
         </div>
       </div>
 
-      {/* Categories Grid */}
       <div className="max-w-[1280px] mx-auto px-6 lg:px-8 py-10">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {categories.map((category, index) => {
             const categoryProducts = products.filter(
-              (p) => p.category.slug === category.slug && p.is_active
+              (p) => p.category.slug === category.slug
             )
 
             return (
@@ -60,10 +51,7 @@ export default function CategoriesPage() {
                   }
                 `}
               >
-                {/* Icon */}
                 <span className="text-5xl">{category.icon}</span>
-
-                {/* Info */}
                 <div className="flex flex-col gap-1">
                   <h2 className="font-display font-semibold text-[20px] text-bark group-hover:text-forest-600 transition-colors">
                     {category.name}
@@ -72,8 +60,6 @@ export default function CategoriesPage() {
                     {categoryProducts.length} products available
                   </p>
                 </div>
-
-                {/* Arrow */}
                 <div className="flex items-center gap-1 font-body text-[13px] text-forest-600 group-hover:gap-2 transition-all">
                   Browse {category.name}
                   <span>→</span>

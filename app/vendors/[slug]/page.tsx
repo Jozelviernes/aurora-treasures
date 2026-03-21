@@ -2,12 +2,9 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { MapPin, Package, ArrowLeft } from 'lucide-react'
-import { getVendorBySlug, getProductsByVendor, vendors } from '@/data/dummy'
+import { getVendorBySlug, getProductsByVendor, getVendors } from '@/lib/supabase/queries'
 import type { ProductBadge } from '@/types'
 
-// ─────────────────────────────────────────────
-// Badge styles
-// ─────────────────────────────────────────────
 const badgeStyles: Record<ProductBadge, string> = {
   organic:  'bg-forest-50 text-forest-600 border-forest-100',
   local:    'bg-amber-50 text-amber-800 border-amber-100',
@@ -17,23 +14,18 @@ const badgeStyles: Record<ProductBadge, string> = {
   featured: 'bg-forest-600 text-cream border-forest-600',
 }
 
-// ─────────────────────────────────────────────
-// generateStaticParams
-// ─────────────────────────────────────────────
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const vendors = await getVendors()
   return vendors.map((v) => ({ slug: v.slug }))
 }
 
-// ─────────────────────────────────────────────
-// generateMetadata
-// ─────────────────────────────────────────────
 type Props = {
   params: Promise<{ slug: string }>
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const vendor = getVendorBySlug(slug)
+  const vendor = await getVendorBySlug(slug)
 
   if (!vendor) return { title: 'Vendor Not Found' }
 
@@ -48,16 +40,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-// ─────────────────────────────────────────────
-// Page
-// ─────────────────────────────────────────────
 export default async function VendorDetailPage({ params }: Props) {
   const { slug } = await params
-  const vendor = getVendorBySlug(slug)
+
+  const [vendor, vendorProducts] = await Promise.all([
+    getVendorBySlug(slug),
+    getProductsByVendor(slug),
+  ])
 
   if (!vendor) notFound()
-
-  const vendorProducts = getProductsByVendor(slug)
 
   return (
     <div className="min-h-screen bg-cream">
@@ -75,13 +66,9 @@ export default async function VendorDetailPage({ params }: Props) {
         {/* Vendor Header */}
         <div className="bg-white rounded-[24px] border border-forest-100 p-8 mb-8">
           <div className="flex flex-col md:flex-row gap-6 items-start">
-
-            {/* Avatar */}
             <div className="w-20 h-20 rounded-full bg-forest-50 flex items-center justify-center text-3xl flex-shrink-0">
               🌿
             </div>
-
-            {/* Info */}
             <div className="flex flex-col gap-3 flex-1">
               <div className="flex flex-wrap items-center gap-3">
                 <h1 className="font-display font-bold text-[28px] text-bark">
@@ -91,18 +78,15 @@ export default async function VendorDetailPage({ params }: Props) {
                   ✓ Verified Vendor
                 </span>
               </div>
-
               <div className="flex items-center gap-1">
                 <MapPin size={13} className="text-[#5A7060]" />
                 <span className="font-body text-[13px] text-[#5A7060]">
                   {vendor.town}, Aurora Province
                 </span>
               </div>
-
               <p className="font-body text-[14px] text-[#5A7060] leading-relaxed max-w-2xl">
                 {vendor.description}
               </p>
-
               <div className="flex items-center gap-1.5 pt-1">
                 <Package size={14} className="text-forest-600" />
                 <span className="font-body text-[13px] text-forest-600 font-medium">
@@ -125,7 +109,6 @@ export default async function VendorDetailPage({ params }: Props) {
               href={`/products/${product.slug}`}
               className="group bg-white rounded-[16px] border border-forest-100 overflow-hidden hover:-translate-y-1 hover:shadow-lg transition-all duration-200"
             >
-              {/* Image */}
               <div className="relative h-44 bg-forest-50 flex items-center justify-center">
                 <span className="text-6xl">{product.category.icon}</span>
                 {product.badge && (
@@ -140,8 +123,6 @@ export default async function VendorDetailPage({ params }: Props) {
                   </div>
                 )}
               </div>
-
-              {/* Content */}
               <div className="p-4 flex flex-col gap-2">
                 <h3 className="font-display font-semibold text-[15px] leading-tight text-bark group-hover:text-forest-600 transition-colors">
                   {product.name}
@@ -162,7 +143,6 @@ export default async function VendorDetailPage({ params }: Props) {
           ))}
         </div>
 
-        {/* Back link */}
         <div className="mt-10">
           <Link
             href="/vendors"

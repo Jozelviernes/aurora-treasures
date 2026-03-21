@@ -1,17 +1,22 @@
 import Link from 'next/link'
 import { ArrowRight, ShoppingBag, Store, Star } from 'lucide-react'
-import { products, vendors, categories } from '@/data/dummy'
+import type { Product, Vendor, Category } from '@/types'
 
-export default function Hero() {
+type Props = {
+  products: Product[]
+  vendors: Vendor[]
+  categories: Category[]
+}
+
+export default function Hero({ products, vendors, categories }: Props) {
   const featured = products[0]
 
-  const stats = [
+   const stats = [
     { label: 'Local Vendors',   value: vendors.length },
     { label: 'Products',        value: products.length },
     { label: 'Towns in Aurora', value: 3 },
     { label: 'Categories',      value: categories.length },
   ]
-
   return (
    <section
   style={{

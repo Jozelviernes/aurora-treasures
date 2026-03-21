@@ -1,11 +1,7 @@
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
-import { products } from '@/data/dummy'
 import type { Product, ProductBadge } from '@/types'
 
-// ─────────────────────────────────────────────
-// Badge styles map
-// ─────────────────────────────────────────────
 const badgeStyles: Record<ProductBadge, string> = {
   organic:  'bg-forest-50 text-forest-600 border-forest-100',
   local:    'bg-amber-50 text-amber-800 border-amber-100',
@@ -15,20 +11,14 @@ const badgeStyles: Record<ProductBadge, string> = {
   featured: 'bg-forest-600 text-cream border-forest-600',
 }
 
-// ─────────────────────────────────────────────
-// Product Card
-// ─────────────────────────────────────────────
 function ProductCard({ product }: { product: Product }) {
   return (
     <Link
       href={`/products/${product.slug}`}
       className="group bg-white rounded-[16px] border border-forest-100 overflow-hidden hover:-translate-y-1 hover:shadow-lg transition-all duration-200"
     >
-      {/* Image Area */}
       <div className="relative h-48 bg-forest-50 flex items-center justify-center">
         <span className="text-6xl">{product.category.icon}</span>
-
-        {/* Badge */}
         {product.badge && (
           <div className="absolute top-3 left-3">
             <span className={`
@@ -41,25 +31,16 @@ function ProductCard({ product }: { product: Product }) {
           </div>
         )}
       </div>
-
-      {/* Card Content */}
       <div className="p-4 flex flex-col gap-2">
-        {/* Vendor */}
         <span className="font-body text-[10px] uppercase tracking-widest text-[#5A7060]">
           {product.vendor.name} · {product.vendor.town}
         </span>
-
-        {/* Product Name */}
         <h3 className="font-display font-semibold text-[15px] leading-tight text-bark group-hover:text-forest-600 transition-colors">
           {product.name}
         </h3>
-
-        {/* Description */}
         <p className="font-body text-[12px] text-[#5A7060] leading-relaxed line-clamp-2">
           {product.description}
         </p>
-
-        {/* Price Row */}
         <div className="flex items-center justify-between pt-2 mt-auto border-t border-forest-50">
           <span className="font-body font-semibold text-[16px] text-forest-600">
             ₱{product.price.toLocaleString()}
@@ -73,17 +54,17 @@ function ProductCard({ product }: { product: Product }) {
   )
 }
 
-// ─────────────────────────────────────────────
-// Section
-// ─────────────────────────────────────────────
-export default function FeaturedProducts() {
+type Props = {
+  products: Product[]
+}
+
+export default function FeaturedProducts({ products }: Props) {
   const featured = products.filter((p) => p.is_active).slice(0, 4)
 
   return (
     <section className="py-16 bg-cream">
       <div className="max-w-[1280px] mx-auto px-6 lg:px-8">
 
-        {/* Section Header */}
         <div className="flex items-end justify-between mb-10">
           <div className="flex flex-col gap-2">
             <span className="font-body text-[11px] font-medium uppercase tracking-widest text-amber-600">
@@ -102,14 +83,12 @@ export default function FeaturedProducts() {
           </Link>
         </div>
 
-        {/* Products Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {featured.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
 
-        {/* Mobile view all */}
         <div className="mt-8 flex justify-center md:hidden">
           <Link
             href="/products"
