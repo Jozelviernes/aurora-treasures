@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, MapPin, Package, Store } from 'lucide-react'
-import { getProductBySlug, products } from '@/data/dummy'
+import { getProductBySlug, getProductSlugs } from '@/lib/supabase/queries'
 import type { ProductBadge } from '@/types'
 
 // ─────────────────────────────────────────────
@@ -18,10 +18,13 @@ const badgeStyles: Record<ProductBadge, string> = {
 }
 
 // ─────────────────────────────────────────────
-// generateStaticParams — tells Next.js all possible slugs
+// generateStaticParams
+// Fetches all product slugs from Supabase at build time
+// Uses public client — no cookies needed
 // ─────────────────────────────────────────────
-export function generateStaticParams() {
-  return products.map((p) => ({ slug: p.slug }))
+export async function generateStaticParams() {
+  const slugs = await getProductSlugs()
+  return slugs.map((p) => ({ slug: p.slug }))
 }
 
 // ─────────────────────────────────────────────
@@ -33,7 +36,7 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const product = getProductBySlug(slug)
+  const product = await getProductBySlug(slug)
 
   if (!product) {
     return { title: 'Product Not Found' }
@@ -55,9 +58,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 // ─────────────────────────────────────────────
 export default async function ProductDetailPage({ params }: Props) {
   const { slug } = await params
-  const product = getProductBySlug(slug)
+  const product = await getProductBySlug(slug)
 
-  // If product doesn't exist → show 404
   if (!product) notFound()
 
   return (

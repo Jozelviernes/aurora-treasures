@@ -1,11 +1,55 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient as createServerClient } from '@/lib/supabase/server'
+import { createClient as createBrowserClient } from '@supabase/supabase-js'
 import type { Product, Vendor, Category } from '@/types'
+
+// ─────────────────────────────────────────────
+// PUBLIC CLIENT
+// Used in generateStaticParams — runs at build time
+// No cookies needed — only fetches public data
+// ─────────────────────────────────────────────
+function createPublicClient() {
+  return createBrowserClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  )
+}
+
+// ─────────────────────────────────────────────
+// STATIC PARAMS
+// Used in generateStaticParams only
+// Plain client without cookies — safe at build time
+// ─────────────────────────────────────────────
+export async function getProductSlugs(): Promise<{ slug: string }[]> {
+  const supabase = createPublicClient()
+  const { data } = await supabase
+    .from('products')
+    .select('slug')
+    .eq('is_active', true)
+  return data ?? []
+}
+
+export async function getVendorSlugs(): Promise<{ slug: string }[]> {
+  const supabase = createPublicClient()
+  const { data } = await supabase
+    .from('vendors')
+    .select('slug')
+    .eq('is_approved', true)
+  return data ?? []
+}
+
+export async function getCategorySlugs(): Promise<{ slug: string }[]> {
+  const supabase = createPublicClient()
+  const { data } = await supabase
+    .from('categories')
+    .select('slug')
+  return data ?? []
+}
 
 // ─────────────────────────────────────────────
 // PRODUCTS
 // ─────────────────────────────────────────────
 export async function getProducts(): Promise<Product[]> {
-  const supabase = await createClient()
+  const supabase = await createServerClient()
 
   const { data, error } = await supabase
     .from('products')
@@ -26,7 +70,7 @@ export async function getProducts(): Promise<Product[]> {
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
-  const supabase = await createClient()
+  const supabase = await createServerClient()
 
   const { data, error } = await supabase
     .from('products')
@@ -48,9 +92,9 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
 }
 
 export async function getProductsByCategory(categorySlug: string): Promise<Product[]> {
-  const supabase = await createClient()
+  const supabase = await createServerClient()
 
-  // First get the category id from the slug
+  // Step 1 — get category id from slug
   const { data: category, error: categoryError } = await supabase
     .from('categories')
     .select('id')
@@ -62,7 +106,7 @@ export async function getProductsByCategory(categorySlug: string): Promise<Produ
     return []
   }
 
-  // Then get products by category id
+  // Step 2 — get products by category id
   const { data, error } = await supabase
     .from('products')
     .select(`
@@ -83,9 +127,9 @@ export async function getProductsByCategory(categorySlug: string): Promise<Produ
 }
 
 export async function getProductsByVendor(vendorSlug: string): Promise<Product[]> {
-  const supabase = await createClient()
+  const supabase = await createServerClient()
 
-  // First get the vendor id from the slug
+  // Step 1 — get vendor id from slug
   const { data: vendor, error: vendorError } = await supabase
     .from('vendors')
     .select('id')
@@ -97,7 +141,7 @@ export async function getProductsByVendor(vendorSlug: string): Promise<Product[]
     return []
   }
 
-  // Then get products by vendor id
+  // Step 2 — get products by vendor id
   const { data, error } = await supabase
     .from('products')
     .select(`
@@ -121,7 +165,7 @@ export async function getProductsByVendor(vendorSlug: string): Promise<Product[]
 // VENDORS
 // ─────────────────────────────────────────────
 export async function getVendors(): Promise<Vendor[]> {
-  const supabase = await createClient()
+  const supabase = await createServerClient()
 
   const { data, error } = await supabase
     .from('vendors')
@@ -138,7 +182,7 @@ export async function getVendors(): Promise<Vendor[]> {
 }
 
 export async function getVendorBySlug(slug: string): Promise<Vendor | null> {
-  const supabase = await createClient()
+  const supabase = await createServerClient()
 
   const { data, error } = await supabase
     .from('vendors')
@@ -159,7 +203,7 @@ export async function getVendorBySlug(slug: string): Promise<Vendor | null> {
 // CATEGORIES
 // ─────────────────────────────────────────────
 export async function getCategories(): Promise<Category[]> {
-  const supabase = await createClient()
+  const supabase = await createServerClient()
 
   const { data, error } = await supabase
     .from('categories')
@@ -175,7 +219,7 @@ export async function getCategories(): Promise<Category[]> {
 }
 
 export async function getCategoryBySlug(slug: string): Promise<Category | null> {
-  const supabase = await createClient()
+  const supabase = await createServerClient()
 
   const { data, error } = await supabase
     .from('categories')
