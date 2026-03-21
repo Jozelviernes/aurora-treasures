@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
-import { getCategoryBySlug, getProductsByCategory, getCategories } from '@/lib/supabase/queries'
+import { getCategoryBySlug, getProductsByCategory, getCategorySlugs } from '@/lib/supabase/queries'
 import type { ProductBadge } from '@/types'
 
 const badgeStyles: Record<ProductBadge, string> = {
@@ -14,9 +14,10 @@ const badgeStyles: Record<ProductBadge, string> = {
   featured: 'bg-forest-600 text-cream border-forest-600',
 }
 
+
 export async function generateStaticParams() {
-  const categories = await getCategories()
-  return categories.map((c) => ({ slug: c.slug }))
+  const slugs = await getCategorySlugs()
+  return slugs.map((c) => ({ slug: c.slug }))
 }
 
 type Props = {
