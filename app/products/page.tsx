@@ -1,9 +1,10 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { getProducts, getCategories, getProductsByCategory } from '@/lib/supabase/queries'
+import { getProducts, getCategories } from '@/lib/supabase/queries'
 import type { ProductBadge } from '@/types'
 import { ArrowRight } from 'lucide-react'
 import Image from 'next/image'
+
 export const metadata: Metadata = {
   title: 'All Products',
   description: 'Browse all handmade crafts, organic produce, specialty coffee, and artisanal products from local vendors across Aurora Province.',
@@ -20,23 +21,27 @@ const badgeStyles: Record<ProductBadge, string> = {
 
 // ← add searchParams prop
 type Props = {
-  searchParams: Promise<{ category?: string }>
+  searchParams: Promise<{ category?: string; badge?: ProductBadge }>
 }
 
 export default async function ProductsPage({ searchParams }: Props) {
-  const { category } = await searchParams
+  const { category, badge } = await searchParams
 
   // fetch categories always
   // fetch products based on whether a category is selected
+  
   const [allProducts, categories] = await Promise.all([
     getProducts(),
     getCategories(),
   ])
 
   // filter by category if selected
-  const activeProducts = category
-    ? allProducts.filter((p) => p.category.slug === category)
-    : allProducts
+  const activeProducts = allProducts.filter((product) => {
+    const matchesCategory = category ? product.category.slug === category : true
+    const matchesBadge = badge ? product.badge === badge : true
+
+    return matchesCategory && matchesBadge
+  })
 
   return (
     <div className="min-h-screen bg-cream">

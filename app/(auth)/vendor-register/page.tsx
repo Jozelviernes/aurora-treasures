@@ -2,12 +2,10 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Eye, EyeOff, Loader2 } from 'lucide-react'
 
 export default function VendorRegisterPage() {
-  const router = useRouter()
 
   // ── AUTH FIELDS ──
   const [fullName, setFullName]   = useState('')

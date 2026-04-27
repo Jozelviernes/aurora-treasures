@@ -63,3 +63,32 @@ export type CartItem = {
   product: Product
   quantity: number
 }
+
+// ORDER
+export type OrderStatus = 'pending' | 'paid' | 'cancelled' | 'failed'
+
+export type Order = {
+  id: string
+  user_id: string
+  stripe_session_id: string | null
+  status: OrderStatus
+  total_amount: number
+  currency: string
+  customer_email: string | null
+  created_at: string
+  paid_at: string | null
+}
+
+export type OrderItem = {
+  id: string
+  order_id: string
+  product_id: string
+  vendor_id: string
+  product_name: string
+  unit_amount: number
+  quantity: number
+  line_total: number
+  created_at: string
+  order?: Order
+  product?: Product
+}

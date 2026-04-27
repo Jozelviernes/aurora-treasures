@@ -2,13 +2,14 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LayoutDashboard, Package, Settings, Store, LogOut } from 'lucide-react'
+import { LayoutDashboard, Package, Settings, Store, LogOut, ReceiptText } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 
 const navItems = [
   { label: 'Dashboard',  href: '/vendor',          icon: LayoutDashboard },
   { label: 'Products',   href: '/vendor/products',  icon: Package },
+  { label: 'Orders',     href: '/vendor/orders',    icon: ReceiptText },
   { label: 'Settings',   href: '/vendor/settings',  icon: Settings },
 ]
 

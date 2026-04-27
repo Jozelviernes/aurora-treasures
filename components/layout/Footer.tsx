@@ -51,7 +51,7 @@ export default function Footer() {
             </h4>
             <ul className="flex flex-col gap-2">
               {[
-                { label: 'Sell on Aurora Treasures', href: '/vendor/register' },
+                { label: 'Sell on Aurora Treasures', href: '/vendor-register' },
                 { label: 'Vendor Dashboard',         href: '/vendor' },
                 { label: 'Vendor Guidelines',        href: '/vendor/guidelines' },
               ].map((link) => (

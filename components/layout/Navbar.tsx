@@ -13,9 +13,11 @@ export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [user, setUser] = useState<SupabaseUser | null>(null)
   const [loading, setLoading] = useState(true)
-const totalItems = useCartStore((state) => state.totalItems())
+  const [mounted, setMounted] = useState(false)
+  const totalItems = useCartStore((state) => state.totalItems())
 
   useEffect(() => {
+    const frame = requestAnimationFrame(() => setMounted(true))
     const supabase = createClient()
 
     // Get current session
@@ -31,7 +33,10 @@ const totalItems = useCartStore((state) => state.totalItems())
       }
     )
 
-    return () => subscription.unsubscribe()
+    return () => {
+      cancelAnimationFrame(frame)
+      subscription.unsubscribe()
+    }
   }, [])
 
   async function handleSignOut() {
@@ -90,7 +95,7 @@ const totalItems = useCartStore((state) => state.totalItems())
   className="relative flex items-center justify-center w-[34px] h-[34px] rounded-full bg-forest-50 hover:bg-forest-100 transition-colors"
 >
   <ShoppingCart size={16} className="text-forest-600" />
-  {totalItems > 0 && (
+  {mounted && totalItems > 0 && (
     <span className="absolute -top-1 -right-1 w-4 h-4 bg-amber-600 text-white text-[10px] font-body font-medium rounded-full flex items-center justify-center">
       {totalItems}
     </span>

@@ -1,12 +1,41 @@
 'use client'
 
+import { useState } from 'react'
 import { useCartStore } from '@/lib/store/cartStore'
 import Link from 'next/link'
 import Image from 'next/image'
-import { Minus, Plus, Trash2, ShoppingBag, ArrowRight } from 'lucide-react'
+import { Minus, Plus, Trash2, ShoppingBag, ArrowRight, Loader2 } from 'lucide-react'
 
 export default function CartPage() {
   const { items, removeItem, updateQty, totalItems, totalPrice } = useCartStore()
+  const [checkoutLoading, setCheckoutLoading] = useState(false)
+
+  async function handleCheckout() {
+    setCheckoutLoading(true)
+
+    try {
+      const response = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items }),
+      })
+
+      const data = await response.json()
+
+      if (data.error) {
+        alert(data.error)
+        setCheckoutLoading(false)
+        return
+      }
+
+      // Redirect to Stripe checkout page
+      window.location.href = data.url
+
+    } catch (error) {
+      console.error('Checkout error:', error)
+      setCheckoutLoading(false)
+    }
+  }
 
   // ── EMPTY CART ──
   if (items.length === 0) {
@@ -88,7 +117,6 @@ export default function CartPage() {
 
                 {/* Quantity controls + remove */}
                 <div className="flex flex-col items-end justify-between gap-2">
-                  {/* Remove button */}
                   <button
                     onClick={() => removeItem(item.product.id)}
                     className="text-[#A0B0A8] hover:text-[#A03010] transition-colors"
@@ -96,7 +124,6 @@ export default function CartPage() {
                     <Trash2 size={15} />
                   </button>
 
-                  {/* Quantity controls */}
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => updateQty(item.product.id, item.quantity - 1)}
@@ -115,7 +142,6 @@ export default function CartPage() {
                     </button>
                   </div>
 
-                  {/* Item subtotal */}
                   <span className="font-body text-[12px] text-[#5A7060]">
                     ₱{(item.product.price * item.quantity).toLocaleString()}
                   </span>
@@ -131,7 +157,6 @@ export default function CartPage() {
                 Order Summary
               </h2>
 
-              {/* Items breakdown */}
               <div className="flex flex-col gap-3 mb-4">
                 {items.map((item) => (
                   <div key={item.product.id} className="flex items-center justify-between">
@@ -145,7 +170,6 @@ export default function CartPage() {
                 ))}
               </div>
 
-              {/* Divider */}
               <div className="border-t border-forest-100 pt-4 mb-6">
                 <div className="flex items-center justify-between">
                   <span className="font-body font-medium text-[15px] text-bark">
@@ -157,14 +181,16 @@ export default function CartPage() {
                 </div>
               </div>
 
-              {/* Checkout button — will connect to Stripe */}
-              <Link
-                href="/checkout"
-                className="w-full bg-amber-600 text-white font-body text-[14px] font-medium py-3 rounded-full hover:bg-amber-800 transition-colors flex items-center justify-center gap-2"
+              {/* Checkout button — calls Stripe API */}
+              <button
+                onClick={handleCheckout}
+                disabled={checkoutLoading}
+                className="w-full bg-amber-600 text-white font-body text-[14px] font-medium py-3 rounded-full hover:bg-amber-800 transition-colors disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
-                Proceed to Checkout
-                <ArrowRight size={15} />
-              </Link>
+                {checkoutLoading && <Loader2 size={15} className="animate-spin" />}
+                {checkoutLoading ? 'Redirecting...' : 'Proceed to Checkout'}
+                {!checkoutLoading && <ArrowRight size={15} />}
+              </button>
 
               <Link
                 href="/products"
